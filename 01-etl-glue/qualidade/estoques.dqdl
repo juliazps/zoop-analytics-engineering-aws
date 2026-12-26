@@ -1,0 +1,8 @@
+Rules = [
+    RowCount = 1140,
+    IsPrimaryKey "id_estoque",
+    IsComplete "data",
+    ColumnValues "produto" matches "[^_]+",
+    ColumnValues "quantidade_em_estoque" >= 0,
+    ColumnValues "quantidade_vendida" >= 0
+]

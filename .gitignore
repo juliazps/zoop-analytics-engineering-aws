@@ -1,0 +1,21 @@
+# Credenciais
+.env
+.aws/
+*.pem
+*credentials*
+*accessKeys*.csv
+
+# Dados
+*.parquet
+
+# Python e notebooks
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Saída da execução local
+saida/

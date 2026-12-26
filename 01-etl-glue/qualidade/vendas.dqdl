@@ -1,0 +1,12 @@
+Rules = [
+    RowCount = 10000,
+    IsPrimaryKey "id_venda",
+    IsComplete "data",
+    IsComplete "categoria_produto",
+    ColumnValues "categoria_produto" in ["Eletrodomésticos", "Eletrônicos"],
+    IsComplete "uf_cliente",
+    ColumnLength "uf_cliente" = 2,
+    ColumnValues "preco_unitario" > 0,
+    ColumnValues "quantidade" > 0,
+    ColumnValues "avaliacao" between 0 and 6
+]

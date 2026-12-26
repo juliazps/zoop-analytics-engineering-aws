@@ -1,0 +1,9 @@
+Rules = [
+    RowCount = 10000,
+    IsPrimaryKey "id_social",
+    IsComplete "data",
+    ColumnValues "plataforma" in ["X (Twitter)", "Facebook", "Instagram", "TikTok"],
+    IsComplete "avaliacao",
+    ColumnValues "avaliacao" between 0 and 6,
+    IsComplete "comentario"
+]
