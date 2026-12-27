@@ -165,11 +165,18 @@ const nota = n => dados.notas.find(x => x.avaliacao === n).quantidade;
 id("diferenca").textContent = `+${numero((nota(5) / nota(4) - 1) * 100, 1)}%`;
 id("total").textContent = numero(dados.total);
 
+// Cada região tem sua cor, a mesma nos dois gráficos
+const coresRegiao = {
+  "Sudeste": "#e53557", "Nordeste": "#3987e5", "Centro-Oeste": "#c98500", "Sul": "#9085e9", "Norte": "#199e70",
+};
+
 // Vendas por região
 const regioes = [...dados.regioes].sort((a, b) => b.quantidade - a.quantidade);
 id("por-regiao").append(...regioes.map(r => {
   const linha = criar("div", "linha"), trilho = criar("div", "trilho");
-  trilho.append(barra(r.quantidade, regioes[0].quantidade), criar("span", "", numero(r.quantidade)));
+  const colorida = barra(r.quantidade, regioes[0].quantidade);
+  colorida.style.background = coresRegiao[r.regiao_cliente];
+  trilho.append(colorida, criar("span", "", numero(r.quantidade)));
   linha.append(criar("span", "nome", r.regiao_cliente), trilho);
   comDica(linha, `${r.regiao_cliente}\n${numero(r.quantidade)} unidades\n${numero(100 * r.quantidade / dados.total, 1)}% do total`);
   return linha;
@@ -190,7 +197,7 @@ function produtos() {
     const grupo = svg("g", {});
     grupo.append(
       svg("rect", { x, y: topo, width: passo, height: base - topo, fill: "transparent" }),
-      svg("path", { d: `M${e},${base}V${y + 4}q0,-4 4,-4H${d - 4}q4,0 4,4V${base}Z`, fill: "var(--vermelho)" }),
+      svg("path", { d: `M${e},${base}V${y + 4}q0,-4 4,-4H${d - 4}q4,0 4,4V${base}Z`, fill: coresRegiao[regiao] }),
       svg("text", { x: meio, y: y - 6, "text-anchor": "middle" }, numero(p.unidades)),
       svg("text", { x: meio + 4, y: base + 16, "text-anchor": "end", transform: `rotate(-45 ${meio + 4} ${base + 16})` }, p.produto),
     );
