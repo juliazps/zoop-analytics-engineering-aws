@@ -28,10 +28,12 @@ def transformar(redes: DataFrame, vendas: DataFrame) -> DataFrame:
 
 def conferir(gold: DataFrame) -> None:
     """Interrompe o job antes de gravar se o resultado estiver errado."""
+    if gold.isEmpty():
+        raise ValueError("A tabela está vazia")
     if gold.count() != gold.select("produto").distinct().count():
         raise ValueError("Há produto repetido")
-    if gold.where(~F.col("nota_media").between(1, 5)).count():
-        raise ValueError("Há nota média fora do intervalo de 1 a 5")
+    if gold.where(F.col("nota_media").isNull() | ~F.col("nota_media").between(1, 5)).count():
+        raise ValueError("Há nota média vazia ou fora do intervalo de 1 a 5")
 
 def main():
     # Importado aqui para as funções acima também rodarem fora do Glue.

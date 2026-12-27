@@ -53,6 +53,8 @@ def transformar(estoque: DataFrame) -> DataFrame:
 
 def conferir(gold: DataFrame) -> None:
     """Interrompe o job antes de gravar se o resultado estiver errado."""
+    if gold.isEmpty():
+        raise ValueError("A tabela está vazia")
     if gold.count() != gold.select("produto").distinct().count():
         raise ValueError("Há produto repetido")
     if gold.where(F.col("meses_de_cobertura").isNull() | (F.col("saldo_final") < 0)).count():
