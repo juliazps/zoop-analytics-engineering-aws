@@ -2,6 +2,10 @@
 
 Pipeline de dados em camadas (Bronze, Silver e Gold) para a Zoop, uma varejista fictícia de eletrônicos e eletrodomésticos.
 
+**[Abrir o dashboard](https://juliazps.github.io/zoop-analytics-engineering-aws/04-dashboard/)**
+
+[![Dashboard com vendas por região e produto, estoque e avaliações](04-dashboard/dashboard.png)](https://juliazps.github.io/zoop-analytics-engineering-aws/04-dashboard/)
+
 ## Etapas
 
 | Etapa | Conteúdo | Situação |
@@ -9,7 +13,7 @@ Pipeline de dados em camadas (Bronze, Silver e Gold) para a Zoop, uma varejista 
 | [1. ETL com Glue](01-etl-glue) | Tratamento de vendas, estoques e redes sociais | Pronta |
 | [2. Análise com Athena](02-analise-athena) | Respostas às perguntas de negócio com SQL | Pronta |
 | [3. Pipeline automatizada](03-pipeline-automatizada) | Tabelas Gold e Step Functions | Pronta |
-| 4. Dashboard | Visualização dos resultados | Em construção |
+| [4. Dashboard](04-dashboard) | Página interativa com os resultados | Pronta |
 
 ## Perguntas de negócio
 
@@ -30,7 +34,8 @@ flowchart LR
     C -->|Glue ETL| D[S3 Gold]
     C --> E[Athena]
     D --> E
-    D --> F[QuickSight]
+    C --> F[Dashboard]
+    D --> F
     G[Step Functions] -. orquestra .-> C
     G -. orquestra .-> D
 ```

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Zoop</title>
+<style>
+:root {
+  color-scheme: dark;
+  --fundo: #0b2532; --borda: #29434f; --grade: #1f3a47; --texto: #f2f4f5; --texto-2: #b3c0c6;
+  --vermelho: #e53557; --azul: #4f8fe0; --cinza: #a9b4ba;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 14px/1.45 system-ui, sans-serif; }
+main { max-width: 1400px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.painel { border: 1px solid var(--borda); padding: 16px; min-width: 0; }
+.c2 { grid-column: span 2; } .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; }
+h1 { font-size: 36px; line-height: 1.1; margin: 0 0 8px; color: var(--vermelho); }
+h2 { font-size: 15px; margin: 0 0 12px; text-align: center; }
+p { margin: 0; }
+.apoio { color: var(--texto-2); font-size: 13px; }
+.numero { font-size: 34px; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
+.centro { text-align: center; }
+.par { display: flex; justify-content: space-between; }
+.par strong { display: block; }
+.par div:last-child { text-align: right; }
+label { display: block; margin-bottom: 8px; }
+select { width: 100%; font: inherit; padding: 8px; color: var(--texto); background: var(--fundo); border: 1px solid var(--texto-2); border-radius: 4px; }
+select:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+.linha { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; padding: 9px 0; }
+.linha .nome { text-align: right; }
+.estoque .linha { grid-template-columns: 130px 1fr; padding: 4px 0; }
+.trilho { display: flex; align-items: center; gap: 8px; }
+.barra { background: var(--vermelho); flex: none; height: 36px; border-radius: 0 4px 4px 0; }
+.estoque .barra { height: 7px; margin: 1px 0; border-radius: 0 3px 3px 0; }
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; margin-bottom: 8px; font-size: 13px; color: var(--texto-2); }
+.legenda i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+svg { display: block; width: 100%; }
+svg text { fill: var(--texto); font-size: 12px; }
+svg line { stroke: var(--grade); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 7px 8px; border: 1px solid var(--borda); text-align: right; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+#dica {
+  position: fixed; pointer-events: none; z-index: 1; max-width: 260px; padding: 8px 12px; border-radius: 4px;
+  background: var(--texto); color: var(--fundo); font-size: 13px; white-space: pre-line;
+}
+footer { grid-column: 1 / -1; }
+@media (max-width: 1000px) {
+  .c2, .c3, .c4, .c5, .c6 { grid-column: 1 / -1; }
+  .c2 { grid-column: span 6; }
+}
+@media (max-width: 480px) { .estoque .linha { grid-template-columns: 110px 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="painel c5">
+    <h1>Dashboard Zoop</h1>
+    <p class="apoio">Vendas em unidades, de 20/08/2021 a 19/08/2024. A Zoop é uma empresa fictícia.</p>
+  </header>
+  <section class="painel c3">
+    <h2>Comparativo entre avaliações</h2>
+    <div class="par" id="par"></div>
+    <p class="numero" id="diferenca"></p>
+    <p class="apoio centro">vendas com nota 5 em relação à nota 4</p>
+  </section>
+  <section class="painel c2">
+    <h2>Total de vendas</h2>
+    <p class="numero" id="total" style="color: var(--vermelho)"></p>
+    <p class="apoio centro">unidades</p>
+  </section>
+  <section class="painel c2">
+    <label for="regiao">Região</label>
+    <select id="regiao"></select>
+  </section>
+
+  <section class="painel c6">
+    <h2>Total de vendas por região</h2>
+    <div id="por-regiao"></div>
+  </section>
+  <section class="painel c6">
+    <h2 id="titulo-produtos" aria-live="polite"></h2>
+    <div id="por-produto"></div>
+  </section>
+
+  <section class="painel c5 estoque">
+    <h2>Comparativo de estoque</h2>
+    <div class="legenda">
+      <span><i style="background: var(--vermelho)"></i>Restante</span>
+      <span><i style="background: var(--azul)"></i>Entradas</span>
+      <span><i style="background: var(--cinza)"></i>Vendidas</span>
+    </div>
+    <div id="por-estoque"></div>
+  </section>
+  <section class="painel c3">
+    <h2>Menor estoque restante</h2>
+    <table>
+      <thead><tr><th scope="col">Produto</th><th scope="col">Unidades</th><th scope="col">Meses</th></tr></thead>
+      <tbody id="tabela"></tbody>
+    </table>
+  </section>
+  <section class="painel c4">
+    <h2>Total de vendas por avaliação</h2>
+    <div id="por-nota"></div>
+    <p class="apoio" id="texto-nota"></p>
+  </section>
+
+  <footer class="apoio">
+    Feito por Júlia Peres Silva, com base no dashboard e nos dados da formação Engenharia de Analytics da Alura.
+    Meses é o tempo que o estoque dura no ritmo de vendas dos seis meses anteriores.
+  </footer>
+</main>
+<div id="dica" role="tooltip" hidden></div>
+
+<script>
+const dados = {"total": 20078, "regioes": [{"regiao_cliente": "Centro-Oeste", "quantidade": 1898}, {"regiao_cliente": "Nordeste", "quantidade": 4164}, {"regiao_cliente": "Norte", "quantidade": 1132}, {"regiao_cliente": "Sudeste", "quantidade": 11353}, {"regiao_cliente": "Sul", "quantidade": 1531}], "notas": [{"avaliacao": 1, "quantidade": 1043}, {"avaliacao": 2, "quantidade": 2016}, {"avaliacao": 3, "quantidade": 3085}, {"avaliacao": 4, "quantidade": 5950}, {"avaliacao": 5, "quantidade": 7984}], "produtos": [{"regiao_cliente": "Nordeste", "posicao": 1, "produto": "Liquidificador", "unidades": 173, "receita": 25777.0}, {"regiao_cliente": "Nordeste", "posicao": 2, "produto": "Chuveiro elétrico", "unidades": 170, "receita": 15130.0}, {"regiao_cliente": "Nordeste", "posicao": 3, "produto": "Frigobar", "unidades": 159, "receita": 142941.0}, {"regiao_cliente": "Nordeste", "posicao": 4, "produto": "Smartphone", "unidades": 157, "receita": 235343.0}, {"regiao_cliente": "Nordeste", "posicao": 5, "produto": "Panela elétrica", "unidades": 154, "receita": 46046.0}, {"regiao_cliente": "Nordeste", "posicao": 5, "produto": "Aparelho de som", "unidades": 154, "receita": 76846.0}, {"regiao_cliente": "Nordeste", "posicao": 5, "produto": "Batedeira", "unidades": 154, "receita": 30646.0}, {"regiao_cliente": "Nordeste", "posicao": 8, "produto": "Secador de cabelo", "unidades": 152, "receita": 22648.0}, {"regiao_cliente": "Nordeste", "posicao": 9, "produto": "Relógio inteligente", "unidades": 149, "receita": 133951.0}, {"regiao_cliente": "Nordeste", "posicao": 10, "produto": "Notebook", "unidades": 145, "receita": 507355.0}, {"regiao_cliente": "Nordeste", "posicao": 10, "produto": "Máquina de lavar roupa", "unidades": 145, "receita": 347855.0}, {"regiao_cliente": "Sul", "posicao": 1, "produto": "Secador de cabelo", "unidades": 69, "receita": 10281.0}, {"regiao_cliente": "Sul", "posicao": 2, "produto": "Smartphone", "unidades": 67, "receita": 100433.0}, {"regiao_cliente": "Sul", "posicao": 3, "produto": "Fritadeira elétrica", "unidades": 66, "receita": 23034.0}, {"regiao_cliente": "Sul", "posicao": 4, "produto": "Fone de ouvido", "unidades": 64, "receita": 12736.0}, {"regiao_cliente": "Sul", "posicao": 5, "produto": "Máquina de lavar roupa", "unidades": 61, "receita": 146339.0}, {"regiao_cliente": "Sul", "posicao": 5, "produto": "Smart TV 55\"", "unidades": 61, "receita": 182939.0}, {"regiao_cliente": "Sul", "posicao": 7, "produto": "TV Box", "unidades": 60, "receita": 17940.0}, {"regiao_cliente": "Sul", "posicao": 7, "produto": "Liquidificador", "unidades": 60, "receita": 8940.0}, {"regiao_cliente": "Sul", "posicao": 7, "produto": "Ventilador de coluna", "unidades": 60, "receita": 11940.0}, {"regiao_cliente": "Sul", "posicao": 10, "produto": "Panela elétrica", "unidades": 59, "receita": 17641.0}, {"regiao_cliente": "Sudeste", "posicao": 1, "produto": "Smartphone", "unidades": 441, "receita": 661059.0}, {"regiao_cliente": "Sudeste", "posicao": 2, "produto": "Máquina de café", "unidades": 432, "receita": 258768.0}, {"regiao_cliente": "Sudeste", "posicao": 3, "produto": "Cafeteira expresso", "unidades": 416, "receita": 290784.0}, {"regiao_cliente": "Sudeste", "posicao": 4, "produto": "Forno elétrico", "unidades": 415, "receita": 165585.0}, {"regiao_cliente": "Sudeste", "posicao": 5, "produto": "Chuveiro elétrico", "unidades": 407, "receita": 36223.0}, {"regiao_cliente": "Sudeste", "posicao": 6, "produto": "Aspirador de pó", "unidades": 404, "receita": 161196.0}, {"regiao_cliente": "Sudeste", "posicao": 7, "produto": "Geladeira", "unidades": 403, "receita": 1127997.0}, {"regiao_cliente": "Sudeste", "posicao": 8, "produto": "Ventilador de teto", "unidades": 399, "receita": 99351.0}, {"regiao_cliente": "Sudeste", "posicao": 9, "produto": "Câmera de segurança", "unidades": 395, "receita": 157605.0}, {"regiao_cliente": "Sudeste", "posicao": 9, "produto": "Frigobar", "unidades": 395, "receita": 355105.0}, {"regiao_cliente": "Sudeste", "posicao": 9, "produto": "Secador de cabelo", "unidades": 395, "receita": 58855.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 1, "produto": "Relógio inteligente", "unidades": 93, "receita": 83607.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 2, "produto": "Cafeteira", "unidades": 90, "receita": 17910.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 3, "produto": "Máquina de café", "unidades": 83, "receita": 49717.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 4, "produto": "Frigobar", "unidades": 81, "receita": 72819.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 5, "produto": "Ventilador de mesa", "unidades": 77, "receita": 9933.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 6, "produto": "Micro-ondas", "unidades": 76, "receita": 37924.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 6, "produto": "Aparelho de som", "unidades": 76, "receita": 37924.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 8, "produto": "Secador de cabelo", "unidades": 75, "receita": 11175.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 9, "produto": "Liquidificador", "unidades": 74, "receita": 11026.0}, {"regiao_cliente": "Centro-Oeste", "posicao": 10, "produto": "Cafeteira expresso", "unidades": 71, "receita": 49629.0}, {"regiao_cliente": "Norte", "posicao": 1, "produto": "Relógio inteligente", "unidades": 51, "receita": 45849.0}, {"regiao_cliente": "Norte", "posicao": 2, "produto": "Aparelho de som", "unidades": 50, "receita": 24950.0}, {"regiao_cliente": "Norte", "posicao": 2, "produto": "Câmera de segurança", "unidades": 50, "receita": 19950.0}, {"regiao_cliente": "Norte", "posicao": 4, "produto": "Cafeteira", "unidades": 49, "receita": 9751.0}, {"regiao_cliente": "Norte", "posicao": 5, "produto": "Forno elétrico", "unidades": 47, "receita": 18753.0}, {"regiao_cliente": "Norte", "posicao": 6, "produto": "Fritadeira elétrica", "unidades": 46, "receita": 16054.0}, {"regiao_cliente": "Norte", "posicao": 6, "produto": "Cafeteira expresso", "unidades": 46, "receita": 32154.0}, {"regiao_cliente": "Norte", "posicao": 6, "produto": "Máquina de café", "unidades": 46, "receita": 27554.0}, {"regiao_cliente": "Norte", "posicao": 9, "produto": "TV Box", "unidades": 45, "receita": 13455.0}, {"regiao_cliente": "Norte", "posicao": 10, "produto": "Ventilador de mesa", "unidades": 44, "receita": 5676.0}], "estoque": [{"posicao": 1, "produto": "Forno elétrico", "saldo_final": 222, "venda_mensal": 24.7, "entrada_mensal": 28.3, "meses_de_cobertura": 9.0, "entradas": 830, "vendidas": 708}, {"posicao": 4, "produto": "Ventilador de teto", "saldo_final": 233, "venda_mensal": 18.7, "entrada_mensal": 25.5, "meses_de_cobertura": 12.5, "entradas": 795, "vendidas": 662}, {"posicao": 3, "produto": "Chuveiro elétrico", "saldo_final": 235, "venda_mensal": 19.2, "entrada_mensal": 25.5, "meses_de_cobertura": 12.3, "entradas": 856, "vendidas": 721}, {"posicao": 7, "produto": "Micro-ondas", "saldo_final": 250, "venda_mensal": 15.7, "entrada_mensal": 25.7, "meses_de_cobertura": 16.0, "entradas": 825, "vendidas": 675}, {"posicao": 6, "produto": "Relógio inteligente", "saldo_final": 281, "venda_mensal": 19.2, "entrada_mensal": 36.7, "meses_de_cobertura": 14.7, "entradas": 892, "vendidas": 711}, {"posicao": 2, "produto": "Smartphone", "saldo_final": 304, "venda_mensal": 25.7, "entrada_mensal": 18.8, "meses_de_cobertura": 11.8, "entradas": 944, "vendidas": 740}, {"posicao": 15, "produto": "Cafeteira expresso", "saldo_final": 311, "venda_mensal": 16.3, "entrada_mensal": 19.8, "meses_de_cobertura": 19.0, "entradas": 917, "vendidas": 706}, {"posicao": 9, "produto": "Secador de cabelo", "saldo_final": 316, "venda_mensal": 18.7, "entrada_mensal": 26.0, "meses_de_cobertura": 16.9, "entradas": 935, "vendidas": 719}, {"posicao": 17, "produto": "Fone de ouvido", "saldo_final": 316, "venda_mensal": 15.3, "entrada_mensal": 25.7, "meses_de_cobertura": 20.6, "entradas": 873, "vendidas": 657}, {"posicao": 5, "produto": "Liquidificador", "saldo_final": 326, "venda_mensal": 24.0, "entrada_mensal": 13.5, "meses_de_cobertura": 13.6, "entradas": 939, "vendidas": 713}], "correlacao": -0.03};
+const id = nome => document.getElementById(nome);
+const numero = (v, casas = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+
+function criar(tag, classe, texto) {
+  const el = document.createElement(tag);
+  if (classe) el.className = classe;
+  if (texto !== undefined) el.textContent = texto;
+  return el;
+}
+function svg(tag, atributos, texto) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.entries(atributos).forEach(([k, v]) => el.setAttribute(k, v));
+  if (texto !== undefined) el.textContent = texto;
+  return el;
+}
+
+const dica = id("dica");
+function comDica(el, texto) {
+  el.setAttribute("tabindex", "0");
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", texto.replaceAll("\n", ", "));
+  const mostrar = (x, y) => {
+    dica.textContent = texto;
+    dica.hidden = false;
+    dica.style.left = Math.max(8, Math.min(x + 12, innerWidth - dica.offsetWidth - 8)) + "px";
+    dica.style.top = (y + 12 + dica.offsetHeight > innerHeight ? y - dica.offsetHeight - 12 : y + 12) + "px";
+  };
+  const esconder = () => { dica.hidden = true; };
+  el.addEventListener("pointermove", e => mostrar(e.clientX, e.clientY));
+  el.addEventListener("pointerleave", esconder);
+  el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); mostrar(r.left + r.width / 2, r.bottom - 8); });
+  el.addEventListener("blur", esconder);
+}
+function barra(valor, maximo, cor) {
+  const el = criar("div", "barra");
+  el.style.width = `calc((100% - 60px) * ${valor / maximo})`;
+  if (cor) el.style.background = `var(--${cor})`;
+  return el;
+}
+
+// Números do topo
+const nota = n => dados.notas.find(x => x.avaliacao === n).quantidade;
+[5, 4].forEach(n => {
+  const lado = criar("div");
+  lado.append(criar("strong", "", `Nota ${n}`), numero(nota(n)));
+  id("par").append(lado);
+});
+id("diferenca").textContent = `+${numero((nota(5) / nota(4) - 1) * 100, 1)}%`;
+id("total").textContent = numero(dados.total);
+
+// Vendas por região
+const regioes = [...dados.regioes].sort((a, b) => b.quantidade - a.quantidade);
+id("por-regiao").append(...regioes.map(r => {
+  const linha = criar("div", "linha"), trilho = criar("div", "trilho");
+  trilho.append(barra(r.quantidade, regioes[0].quantidade), criar("span", "", numero(r.quantidade)));
+  linha.append(criar("span", "nome", r.regiao_cliente), trilho);
+  comDica(linha, `${r.regiao_cliente}\n${numero(r.quantidade)} unidades\n${numero(100 * r.quantidade / dados.total, 1)}% do total`);
+  return linha;
+}));
+
+// Produtos mais vendidos na região escolhida
+function produtos() {
+  const regiao = id("regiao").value;
+  const lista = dados.produtos.filter(p => p.regiao_cliente === regiao)
+    .sort((a, b) => a.posicao - b.posicao || a.produto.localeCompare(b.produto));
+  id("titulo-produtos").textContent = `Produtos mais vendidos: ${regiao}`;
+  const L = id("por-produto").clientWidth, A = 310, base = 200, topo = 20, esquerda = 44;
+  const passo = (L - esquerda) / lista.length, maximo = lista[0].unidades;
+  const desenho = svg("svg", { viewBox: `0 0 ${L} ${A}`, height: A, role: "group", "aria-label": `Produtos mais vendidos no ${regiao}` });
+  lista.forEach((p, i) => {
+    const x = esquerda + i * passo, largura = Math.min(passo - 6, 48), meio = x + passo / 2;
+    const altura = (base - topo) * p.unidades / maximo, y = base - altura, e = meio - largura / 2, d = meio + largura / 2;
+    const grupo = svg("g", {});
+    grupo.append(
+      svg("rect", { x, y: topo, width: passo, height: base - topo, fill: "transparent" }),
+      svg("path", { d: `M${e},${base}V${y + 4}q0,-4 4,-4H${d - 4}q4,0 4,4V${base}Z`, fill: "var(--vermelho)" }),
+      svg("text", { x: meio, y: y - 6, "text-anchor": "middle" }, numero(p.unidades)),
+      svg("text", { x: meio + 4, y: base + 16, "text-anchor": "end", transform: `rotate(-45 ${meio + 4} ${base + 16})` }, p.produto),
+    );
+    comDica(grupo, `${p.produto}\n${p.posicao}º lugar no ${regiao}\n${numero(p.unidades)} unidades\nR$ ${numero(p.receita)}`);
+    desenho.append(grupo);
+  });
+  desenho.append(svg("line", { x1: esquerda, x2: L, y1: base, y2: base }));
+  id("por-produto").replaceChildren(desenho);
+}
+id("regiao").append(...regioes.map(r => new Option(r.regiao_cliente)));
+id("regiao").addEventListener("change", produtos);
+produtos();
+
+// Estoque
+const maiorEstoque = Math.max(...dados.estoque.flatMap(e => [e.saldo_final, e.entradas, e.vendidas]));
+id("por-estoque").append(...dados.estoque.map(e => {
+  const linha = criar("div", "linha"), grupo = criar("div");
+  grupo.append(barra(e.saldo_final, maiorEstoque), barra(e.entradas, maiorEstoque, "azul"), barra(e.vendidas, maiorEstoque, "cinza"));
+  linha.append(criar("span", "nome", e.produto), grupo);
+  comDica(linha, `${e.produto}\nRestante: ${numero(e.saldo_final)}\nEntradas: ${numero(e.entradas)}\nVendidas: ${numero(e.vendidas)}`);
+  return linha;
+}));
+id("tabela").append(...dados.estoque.map(e => {
+  const tr = criar("tr");
+  tr.append(criar("td", "", e.produto), criar("td", "", numero(e.saldo_final)), criar("td", "", numero(e.meses_de_cobertura, 1)));
+  return tr;
+}));
+
+// Vendas por avaliação
+function pizza() {
+  const L = id("por-nota").clientWidth, A = 300, cx = L / 2, cy = A / 2, raio = Math.min(105, L / 2 - 70);
+  const cores = { 5: "#e53557", 4: "#ee7187", 3: "#f4a1af", 2: "#f9cbd3", 1: "#fdebee" };
+  const desenho = svg("svg", { viewBox: `0 0 ${L} ${A}`, height: A, role: "group", "aria-label": "Vendas por avaliação" });
+  const ponto = (angulo, r) => [cx + r * Math.sin(angulo), cy - r * Math.cos(angulo)];
+  let inicio = 0;
+  [5, 4, 3, 2, 1].forEach(n => {
+    const parte = nota(n) / dados.total, fim = inicio + parte * 2 * Math.PI, meio = (inicio + fim) / 2;
+    const [x1, y1] = ponto(inicio, raio), [x2, y2] = ponto(fim, raio), [tx, ty] = ponto(meio, raio + 14);
+    const fatia = svg("path", {
+      d: `M${cx},${cy}L${x1},${y1}A${raio},${raio} 0 ${parte > 0.5 ? 1 : 0} 1 ${x2},${y2}Z`,
+      fill: cores[n], stroke: "var(--fundo)", "stroke-width": 2,
+    });
+    comDica(fatia, `Nota ${n}\n${numero(nota(n))} unidades\n${numero(100 * parte, 1)}% do total`);
+    const lado = Math.sin(meio) >= 0 ? "start" : "end";
+    const rotulo = svg("text", { x: tx, y: ty - 10 * Math.max(0, Math.cos(meio)), "text-anchor": lado });
+    rotulo.append(
+      svg("tspan", { x: tx, "font-weight": 600 }, `Nota ${n}`),
+      svg("tspan", { x: tx, dy: 15 }, `${numero(100 * parte)}%`),
+    );
+    desenho.append(fatia, rotulo);
+    inicio = fim;
+  });
+  id("por-nota").replaceChildren(desenho);
+}
+pizza();
+id("texto-nota").textContent = "Há mais notas altas, mas os produtos com nota maior não vendem mais "
+  + `(correlação de ${numero(dados.correlacao, 2)}).`;
+
+let largura = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth !== largura) { largura = innerWidth; produtos(); pizza(); }
+});
+</script>
+</body>
+</html>
