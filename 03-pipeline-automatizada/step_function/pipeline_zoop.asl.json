@@ -1,0 +1,236 @@
+{
+  "Comment": "Pipeline da Zoop: trata a Silver, cria a Gold e avisa o resultado por e-mail",
+  "StartAt": "Tratar Silver",
+  "States": {
+    "Tratar Silver": {
+      "Type": "Parallel",
+      "Comment": "As três bases não dependem uma da outra",
+      "Branches": [
+        {
+          "StartAt": "etl_vendas",
+          "States": {
+            "etl_vendas": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "etl_vendas",
+                "Arguments": {
+                  "--BUCKET": "${Bucket}"
+                }
+              },
+              "TimeoutSeconds": 900,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 60,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "etl_estoques",
+          "States": {
+            "etl_estoques": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "etl_estoques",
+                "Arguments": {
+                  "--BUCKET": "${Bucket}"
+                }
+              },
+              "TimeoutSeconds": 900,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 60,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "etl_redes_sociais",
+          "States": {
+            "etl_redes_sociais": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "etl_redes_sociais",
+                "Arguments": {
+                  "--BUCKET": "${Bucket}"
+                }
+              },
+              "TimeoutSeconds": 900,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 60,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "End": true
+            }
+          }
+        }
+      ],
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.erro",
+          "Next": "Avisar falha"
+        }
+      ],
+      "Next": "Criar Gold"
+    },
+    "Criar Gold": {
+      "Type": "Parallel",
+      "Comment": "Só começa quando toda a Silver terminou",
+      "Branches": [
+        {
+          "StartAt": "gold_top_produtos_por_regiao",
+          "States": {
+            "gold_top_produtos_por_regiao": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "gold_top_produtos_por_regiao",
+                "Arguments": {
+                  "--BUCKET": "${Bucket}"
+                }
+              },
+              "TimeoutSeconds": 900,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 60,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "gold_cobertura_de_estoque",
+          "States": {
+            "gold_cobertura_de_estoque": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "gold_cobertura_de_estoque",
+                "Arguments": {
+                  "--BUCKET": "${Bucket}"
+                }
+              },
+              "TimeoutSeconds": 900,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 60,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "gold_avaliacao_e_vendas",
+          "States": {
+            "gold_avaliacao_e_vendas": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "gold_avaliacao_e_vendas",
+                "Arguments": {
+                  "--BUCKET": "${Bucket}"
+                }
+              },
+              "TimeoutSeconds": 900,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 60,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "End": true
+            }
+          }
+        }
+      ],
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.erro",
+          "Next": "Avisar falha"
+        }
+      ],
+      "Next": "Avisar sucesso"
+    },
+    "Avisar sucesso": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${TopicoSNS}",
+        "Subject": "Pipeline Zoop: sucesso",
+        "Message.$": "States.Format('A execução {} terminou e as tabelas Gold foram atualizadas.', $$.Execution.Name)"
+      },
+      "End": true
+    },
+    "Avisar falha": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${TopicoSNS}",
+        "Subject": "Pipeline Zoop: falha",
+        "Message.$": "States.Format('A execução {} falhou. Erro: {}. Detalhes: {}', $$.Execution.Name, $.erro.Error, $.erro.Cause)"
+      },
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.erro_do_aviso",
+          "Next": "Pipeline com falha"
+        }
+      ],
+      "Next": "Pipeline com falha"
+    },
+    "Pipeline com falha": {
+      "Type": "Fail",
+      "Error": "PipelineFalhou",
+      "Cause": "Um dos jobs falhou. Veja os detalhes no histórico da execução."
+    }
+  }
+}

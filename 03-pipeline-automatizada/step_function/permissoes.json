@@ -1,0 +1,25 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RodarJobsDoGlue",
+      "Effect": "Allow",
+      "Action": [
+        "glue:StartJobRun",
+        "glue:GetJobRun",
+        "glue:GetJobRuns",
+        "glue:BatchStopJobRun"
+      ],
+      "Resource": [
+        "arn:aws:glue:REGIAO:ID_DA_CONTA:job/etl_*",
+        "arn:aws:glue:REGIAO:ID_DA_CONTA:job/gold_*"
+      ]
+    },
+    {
+      "Sid": "EnviarAviso",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:REGIAO:ID_DA_CONTA:NOME_DO_TOPICO"
+    }
+  ]
+}
