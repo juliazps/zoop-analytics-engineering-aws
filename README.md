@@ -37,7 +37,7 @@ flowchart LR
 
 ## Sobre este repositório
 
-Fiz este projeto na AWS durante a [formação Engenharia de Analytics da Alura](https://www.alura.com.br/formacao-engenharia-analytics) e perdi o acesso aos arquivos originais. Esta é uma versão reconstruída, com mudanças minhas descritas em cada etapa. As transformações foram testadas localmente com PySpark, e as consultas com DuckDB. Esta versão ainda não foi executada na AWS.
+Fiz este projeto na AWS durante a [formação Engenharia de Analytics da Alura](https://www.alura.com.br/formacao-engenharia-analytics) e perdi o acesso aos arquivos originais. Esta é uma versão reconstruída, com mudanças minhas descritas em cada etapa. O projeto original foi executado e testado na AWS, conforme demonstrado no curso. Nesta versão, as transformações foram testadas localmente com PySpark, e as consultas com DuckDB.
 
 Os dados e o projeto original são da Alura: repositórios do [curso 1](https://github.com/alura-cursos/engenharia-analytics-pipeline-etl) e do [curso 2](https://github.com/alura-cursos/engenharia-analytics-analises-athena-glue).
 
