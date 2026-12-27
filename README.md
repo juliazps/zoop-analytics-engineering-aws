@@ -7,15 +7,19 @@ Pipeline de dados em camadas (Bronze, Silver e Gold) para a Zoop, uma varejista 
 | Etapa | Conteúdo | Situação |
 |---|---|---|
 | [1. ETL com Glue](01-etl-glue) | Tratamento de vendas, estoques e redes sociais | Pronta |
-| 2. Análise com Athena | Consultas SQL sobre os dados tratados | Em construção |
+| [2. Análise com Athena](02-analise-athena) | Respostas às perguntas de negócio com SQL | Pronta |
 | 3. Pipeline automatizada | Tabelas Gold e Step Functions | Em construção |
 | 4. Dashboard | Visualização dos resultados | Em construção |
 
 ## Perguntas de negócio
 
-1. Quais são os 10 produtos mais vendidos por região?
-2. Quais são os 10 produtos com menor estoque restante?
-3. Como as avaliações dos produtos impactam as vendas?
+| Pergunta | Resposta |
+|---|---|
+| O que vende mais em cada região? | Smartphone no Sudeste, liquidificador no Nordeste, relógio inteligente no Centro-Oeste e no Norte, secador de cabelo no Sul |
+| Quais produtos precisam de reposição? | Nenhum com urgência. O menor estoque dura cerca de 9 meses, e o total quase quadruplicou em 3 anos |
+| As avaliações impactam as vendas? | Os dados não mostram relação (correlação de -0,03) |
+
+Os detalhes estão na [etapa 2](02-analise-athena).
 
 ## Arquitetura
 
@@ -33,9 +37,9 @@ flowchart LR
 
 ## Sobre este repositório
 
-Fiz este projeto na AWS durante a [formação Engenharia de Analytics da Alura](https://www.alura.com.br/formacao-engenharia-analytics) e perdi o acesso aos arquivos originais. Esta é uma versão reconstruída, com mudanças minhas descritas em cada etapa. As transformações foram testadas localmente com PySpark. Os jobs desta versão ainda não foram executados no Glue.
+Fiz este projeto na AWS durante a [formação Engenharia de Analytics da Alura](https://www.alura.com.br/formacao-engenharia-analytics) e perdi o acesso aos arquivos originais. Esta é uma versão reconstruída, com mudanças minhas descritas em cada etapa. As transformações foram testadas localmente com PySpark, e as consultas com DuckDB. Esta versão ainda não foi executada na AWS.
 
-Os dados e o projeto original são da Alura: [repositório do curso 1](https://github.com/alura-cursos/engenharia-analytics-pipeline-etl).
+Os dados e o projeto original são da Alura: repositórios do [curso 1](https://github.com/alura-cursos/engenharia-analytics-pipeline-etl) e do [curso 2](https://github.com/alura-cursos/engenharia-analytics-analises-athena-glue).
 
 ## Autora
 

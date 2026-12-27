@@ -1,0 +1,5 @@
+duckdb
+sqlglot
+pandas<3
+pyarrow
+matplotlib
